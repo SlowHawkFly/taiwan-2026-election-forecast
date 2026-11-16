@@ -335,8 +335,7 @@
       <div class="lx-filters" id="lx-filters" role="group" aria-label="篩選">
         <button class="lx-filter" data-f="all" aria-pressed="true">全部</button>
         <button class="lx-filter" data-f="close" aria-pressed="false">勝負難料</button>
-        <button class="lx-filter" data-f="藍" aria-pressed="false">藍營領先</button>
-        <button class="lx-filter" data-f="白" aria-pressed="false">白營領先</button>
+        <button class="lx-filter" data-f="藍白" aria-pressed="false">藍白營領先</button>
         <button class="lx-filter" data-f="綠" aria-pressed="false">綠營領先</button>
       </div>
       <div class="lx-csv-fb" id="lx-csv-fb" hidden>
@@ -968,7 +967,7 @@
     // 總表
     const q = S.q;
     const list = rows.filter((r) => (!q || [r.county, r.bw_name, r.g_name, r.note].join(' ').includes(q)) &&
-      (S.f === 'all' || (S.f === 'close' ? r.leader_win < 0.75 : r.leader_camp === S.f)))
+      (S.f === 'all' || (S.f === 'close' ? r.leader_win < 0.75 : S.f === '藍白' ? (r.leader_camp === '藍' || r.leader_camp === '白') : r.leader_camp === S.f)))
       .sort((a, b) => S.sort.dir * d3.ascending(a[S.sort.key], b[S.sort.key]));
     document.querySelectorAll('#lx-main th').forEach((th) => {
       const k = th.querySelector('button')?.dataset.sort;
