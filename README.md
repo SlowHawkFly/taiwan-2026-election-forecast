@@ -1,9 +1,77 @@
-# 2026 九合一縣市長預測
+# 2026 九合一縣市長預測 ｜ Taiwan 2026 Mayoral Election Forecast
 
-2026 年 11 月 28 日台灣地方選舉 22 縣市長的每週預測。每期會預測各縣市的投票率、藍白營與綠營候選人的得票數、得票率、催票率、勝率與選情分級，並保留歷次預測，選後與開票結果對照。
+以透明、可重現的機率模型，量化台灣 2026 地方選舉 22 縣市長選戰的不確定性，並以開票結果完整檢驗。
+*A transparent, reproducible probabilistic model of all 22 mayoral races in Taiwan's 2026 local elections — validated against the official results.*
 
-- **線上瀏覽**：https://slowhawkfly.github.io/taiwan-2026-election-forecast/
-- **更新頻率**：每週一早上新增一期，發布後凍結、不回頭修改
+- **線上瀏覽 Live dashboard**：https://slowhawkfly.github.io/taiwan-2026-election-forecast/
+
+## 選後成績 ｜ Track Record
+
+以 11/17 封關版（第 7 期）對照 11/28 開票結果：
+
+| 指標 | 結果 |
+|---|---|
+| 勝負猜中 | **17／22**（模型期望猜中 17.9 席） |
+| 席次 | 預測 綠 11：藍白 11，實際 綠 10：藍白 11（藍 10＋白 1） |
+| 綠營兩黨占比平均誤差 | 4.2 個百分點（整體偏綠 1.8） |
+| 投票率平均誤差 | 2.9 個百分點 |
+| Brier 分數 | 0.099（亂猜為 0.25） |
+
+**勝率校準**：模型評為「穩」的 8 縣市全部猜中，「傾向」8 中 7（模型預測 83%），「微幅」3 中 2（預測 68%）。猜錯的 5 縣市（台北、新北、台中、基隆、雲林）全是勝率 76% 以下的競爭縣市，其中評為「拉鋸」的 3 席全數猜錯。七期預測中有四期猜中 18 席，詳見網頁「選後對照」分頁。
+
+Using the final pre-blackout issue (Nov 17) against the Nov 28 results: **17 of 22 races called correctly** (the model expected 17.9), a mean absolute error of 4.2 points on the two-party share (1.8-point lean toward the DPP), a turnout error of 2.9 points, and a Brier score of 0.099 (versus 0.25 for coin-flipping). All 8 races rated *Safe* were correct, 7 of 8 rated *Likely* (forecast 83%), and 2 of 3 rated *Lean* (forecast 68%). All five misses — Taipei, New Taipei, Taichung, Keelung and Yunlin — were competitive races with win probabilities of 76% or less.
+
+---
+
+## 專案簡介
+
+本專案自 2026 年 10 月 23 日至 11 月 17 日民調封關前，共發布 7 期預測，涵蓋全台 22 個直轄市與縣市首長選舉。每個縣市皆提供預估投票率、各陣營得票數、得票率、催票率與勝率，並以「穩、傾向、微幅、拉鋸」四級標示選情。每期發布後即凍結，完整保留預測隨時間的演變；選後再與開票結果逐一比較。
+
+模型核心不是預言單一結果，而是回答一個更誠實的問題：**在現有資訊下，每種結果發生的機率有多高？**
+
+### 方法論
+
+- **結構基本盤**：融合 2022 縣市長（40%）、2024 總統（30%）與 2024 區域立委（30%）選舉結果，第三勢力選票依明確假設在陣營間轉移。
+- **民調整合**：時間衰減（半衰期 14 天）、樣本數加權、機構分級（A／B／C／D），並修正機構偏差與委託方偏差；來源不明或不可信的民調列為 D 級，只公開、不採計。
+- **環境與個別調整**：區域風向（設有上限）、現任優勢、施政滿意度、輿論與黨內派系因素；無民調縣市以施政滿意度作為替代指標。
+- **年齡結構投票率模型**：結合中選會年齡別投票率、內政部年齡別人口與民調年齡交叉表，拆解「年齡結構效果」與「基本盤動員效果」，評估投票率高低對藍綠的影響。
+- **蒙地卡羅模擬**：每期 20,000 次模擬，含全國共同誤差與全國投票率不確定性，輸出各縣市勝率與完整的席次機率分布。
+
+### 互動式儀表板
+
+- 22 縣市預測總表、縣市明細與候選人得票區間
+- 地理方格地圖與人口泡泡地圖（一縣市一圓，圓面積等於人口）
+- 席次機率分布與過半機率
+- 情境模擬器：調整全國風向與投票率，即時觀察各縣市翻盤門檻
+- 2022 實際結果對照與候選人效應分析
+- 選後對照：勝負猜中、得票率與投票率誤差、勝率校準、各期準確度
+- 歷次預測走勢、民調資料庫（附等級與來源連結）、CSV 匯出
+
+## Overview
+
+From October 23 to November 17, 2026 — the eve of the statutory poll blackout — this project published seven weekly forecast issues covering all 22 mayoral and magistrate races in Taiwan. Each race reports projected turnout, vote counts, vote shares, share of the electorate and win probability, with a four-tier rating: Safe, Likely, Lean and Toss-up. Every issue is frozen on publication, preserving a complete record of how the forecast evolved, and every issue has been scored against the official results.
+
+The model does not attempt to call a single outcome. It answers a more honest question: **given everything we know, how likely is each outcome?**
+
+### Methodology
+
+- **Structural baseline** — a weighted blend of the 2022 local (40%), 2024 presidential (30%) and 2024 legislative (30%) results, with explicit vote-transfer assumptions for third parties.
+- **Poll aggregation** — recency decay (14-day half-life), sample-size weighting, pollster grades (A/B/C/D), house-effect and sponsor-bias correction. Polls without a verifiable source or credible methodology are graded D: published, but excluded from the model.
+- **Environment and race-level adjustments** — capped regional swing, incumbency, approval ratings, public sentiment and intra-party factionalism; approval ratings serve as a proxy indicator where no polls exist.
+- **Age-structured turnout model** — combining official turnout-by-age statistics, age-specific population data and poll crosstabs to separate the age-composition effect from partisan mobilization when turnout shifts.
+- **Monte Carlo simulation** — 20,000 runs per issue with a shared national error term and national turnout uncertainty, yielding race-level win probabilities and a full seat-count distribution.
+
+### Interactive Dashboard
+
+- Forecast table for all 22 races, race detail pages and candidate vote-share intervals
+- Geographic tile map and population-weighted bubble map (one circle per county, area proportional to population)
+- Seat-count distribution and majority probabilities
+- Scenario simulator: adjust national swing and turnout to see each race's tipping point in real time
+- Comparison with 2022 results and candidate-effect analysis
+- Post-election scorecard: race calls, vote-share and turnout errors, probability calibration and issue-by-issue accuracy
+- Forecast history, a graded poll database with source links, and CSV export
+
+---
 
 ## 檔案結構
 
@@ -14,6 +82,7 @@
 | `data/counties.json` | 每期每縣市一列：人口、選舉人數估計、投票率、藍白營／綠營得票、勝率、選情、模型拆解、備註 |
 | `data/candidates.json` | 每期每位候選人一列：得票數、得票率與 80% 區間、催票率、勝率 |
 | `data/polls.json` | 每期採計與未採計的民調、機構權重、偏差修正、來源連結 |
+| `data/actual.json` | 11/28 開票結果：投票率、當選人、各陣營得票率 |
 | `model/model.py` | 預測模型（`python3 model.py 2026-10-23 out.json`） |
 | `model/inputs.py` | 模型輸入：歷屆選舉基準、候選人、民調、個別調整、備註 |
 | `model/pop_2026_09.json` | 縣市人口（內政部戶政司 2026 年 9 月底戶口統計速報） |
@@ -49,6 +118,7 @@
 - 縣市長滿意度：《遠見》2026 縣市長施政滿意度調查（無民調縣市的替代指標）
 - 年齡別人口：內政部戶政司開放資料 ODRP014（2026 年 9 月）
 - 年齡投票率：中選會委託研究（2024 總統及立委選舉、2022 地方選舉投票統計分析）
+- 開票結果：中選會公告（經維基百科彙整）
 
 ## 開啟 GitHub Pages
 
@@ -57,4 +127,5 @@ Settings → Pages → Source 選「Deploy from a branch」，Branch 選 `main`�
 ## 注意
 
 - 本專案為模型推估，不代表任何政黨或候選人立場，僅供參考。
-- 依《公職人員選舉罷免法》第 53 條，投票日前十日（2026/11/18 起）至投票截止前，不得發布、報導、散布、評論或引述民意調查資料。此期間的版本若公開，請自行留意法律風險。
+- 依《公職人員選舉罷免法》第 53 條，投票日前十日（2026/11/18 起）至投票截止前不發布、引述民調資料；本專案最後一期預測於 11/17 發布。
+- *An independent model-based projection, not affiliated with any party or candidate. In compliance with Article 53 of the Civil Servants Election and Recall Act, no poll data was published during the ten-day pre-election blackout.*
