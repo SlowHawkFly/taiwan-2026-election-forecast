@@ -3,7 +3,7 @@
 以透明、可重現的機率模型，量化台灣 2026 地方選舉 22 縣市長選戰的不確定性，並以開票結果完整檢驗。
 *A transparent, reproducible probabilistic model of all 22 mayoral races in Taiwan's 2026 local elections — validated against the official results.*
 
-- **線上瀏覽 Live dashboard**：https://slowhawkfly.github.io/taiwan-2026-election-forecast/
+**[▶ Live Demo · 線上展示](https://slowhawkfly.github.io/taiwan-2026-election-forecast/)**
 
 ## 選後成績 ｜ Track Record
 
