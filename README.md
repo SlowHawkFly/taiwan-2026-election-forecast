@@ -83,6 +83,7 @@ The model does not attempt to call a single outcome. It answers a more honest qu
 | `data/candidates.json` | 每期每位候選人一列：得票數、得票率與 80% 區間、催票率、勝率 |
 | `data/polls.json` | 每期採計與未採計的民調、機構權重、偏差修正、來源連結 |
 | `data/actual.json` | 11/28 開票結果：投票率、當選人、各陣營得票率 |
+| `data/postmortem.json` | 選後檢討：換規則重算的結果、各民調機構準確度、投票率與藍綠誤差的關係 |
 | `model/model.py` | 預測模型（`python3 model.py 2026-10-23 out.json`） |
 | `model/inputs.py` | 模型輸入：歷屆選舉基準、候選人、民調、個別調整、備註 |
 | `model/pop_2026_09.json` | 縣市人口（內政部戶政司 2026 年 9 月底戶口統計速報） |

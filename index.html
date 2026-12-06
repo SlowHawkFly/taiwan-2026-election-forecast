@@ -243,7 +243,7 @@
   // 以靜態 JSON 取代 claude.ai 儀表板的 dash 介面（資料、計算、篩選參數）
   window.LX_STANDALONE = true; window.LX_SHARE_BASE = location.origin + location.pathname;
   window.dash = (() => {
-    const files = { weeks: 'data/weeks.json', counties: 'data/counties.json', candidates: 'data/candidates.json', polls: 'data/polls.json', actual: 'data/actual.json' };
+    const files = { weeks: 'data/weeks.json', counties: 'data/counties.json', candidates: 'data/candidates.json', polls: 'data/polls.json', actual: 'data/actual.json', postmortem: 'data/postmortem.json' };
     const store = {}, calcs = {}, subs = [];
     let params = { week: null };
     const notify = () => subs.forEach((f) => f());
@@ -282,7 +282,7 @@
   <header class="lx-hero">
     <div class="lx-eyebrow">2026 地方公職人員選舉・22 縣市長</div>
     <div class="lx-hero-row">
-      <h1 class="lx-title">2026 九合一縣市長預測<span class="lx-title-upd">（更新時間：11/17）</span></h1>
+      <h1 class="lx-title">2026 九合一縣市長預測<span class="lx-title-upd">（更新時間：12/06）</span></h1>
       <div class="lx-meta">
         <label class="lx-pill" for="lx-week">期別 <select id="lx-week" data-source="weeks"></select></label>
         <span class="lx-pill is-count">距投票日 <b class="lx-num" id="lx-days" data-source="weeks" data-field="days_to_election">—</b> 天</span>
@@ -597,6 +597,48 @@
       </div>
       <p class="lx-note">開票結果取自中選會公告（經維基百科彙整）；屏東縣有效票以各候選人得票數加總。點一列看該縣市的預測明細。</p>
     </div>
+    <div class="lx-card" id="card-pm-scen">
+      <div class="lx-card-head">
+        <h2 class="lx-h2">誤差來源：換一套規則重算</h2>
+        <span class="lx-note">以第 7 期（11/17）的資料，只改一項規則重跑模型</span>
+      </div>
+      <div class="lx-scroll" style="max-height:none">
+        <table id="lx-pm-scen" data-source="postmortem" data-row-key="id">
+          <thead><tr>
+            <th class="lx-l">情境</th>
+            <th data-field="hit">勝負猜中</th>
+            <th class="lx-l" data-field="seats">預測席次（綠：藍白）</th>
+            <th data-field="mae">綠營占比平均誤差</th>
+            <th data-field="bias">平均偏差</th>
+            <th data-field="brier">Brier 分數</th>
+            <th class="lx-l" data-field="miss">猜錯縣市</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="lx-note" id="lx-pm-scen-note"></p>
+    </div>
+    <div class="lx-card" id="card-pm-poll">
+      <div class="lx-card-head">
+        <h2 class="lx-h2">誤差來源：各民調機構準確度</h2>
+        <span class="lx-note">10/15 之後的藍綠對決民調，原始支持度換算綠營占比，與開票比較</span>
+      </div>
+      <div class="lx-kpis" id="lx-pm-status" data-source="postmortem"></div>
+      <div class="lx-scroll" style="max-height:30rem">
+        <table id="lx-pm-poll" data-source="postmortem" data-row-key="id">
+          <thead><tr>
+            <th class="lx-l lx-sticky" data-field="org">機構</th>
+            <th data-field="n">筆數</th>
+            <th data-field="mae">平均誤差</th>
+            <th data-field="bias">平均偏差</th>
+            <th class="lx-l" data-field="counties">縣市</th>
+            <th class="lx-l" data-field="handling">本模型處理</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="lx-note" id="lx-pm-poll-note"></p>
+    </div>
   </section>
 
   <!-- 情境模擬 -->
@@ -774,6 +816,7 @@
         <li><b>席次機率分布</b>：模型兩萬次模擬中，每一次各縣市的勝選陣營加總成席次；因為全國誤差共用，各縣市會一起偏藍或偏綠，分布比各縣市獨立計算更寬。第 5 期起提供。</li>
         <li><b>情境模擬器</b>：在每個縣市的綠營占比上加減同樣的全國風向；投票率情境使用下方的年齡結構模型。勝率以常態分布近似模型的誤差（含全國誤差），與總覽數字可能有些微差距。</li>
         <li><b>投票率的年齡結構模型</b>：各縣市 20 歲以上人口依內政部 2026 年 9 月年齡別人口分成 6 組。基準投票率依中選會委託研究的 2022 縣市長選舉年齡投票率（台北、新北、台中平均形狀）調整到各縣市；投票率上升時，各年齡層增加的形狀比照 2022 縣市長選舉到 2024 總統大選（30 歲以下增加最多、70 歲以上幾乎不變）。各年齡層藍綠傾向以戴立安縣市民調交叉表為主（台北、新北、台中各取該市與全國模式各半，其他縣市用三市合併的全國模式；戴立安全國民心調查未公開年齡交叉表）。基本盤動員：戴立安民調中綠營支持者「一定會去投票」比例較高，不確定會去的支持者偏藍約 9 個百分點，因綠營支持者較願意受訪，使用者決定減半計 −4.6。全國投票率另有 ±3 個百分點的不確定性放進模擬。</li>
+        <li><b>誤差來源分析</b>：以第 7 期資料只改一項規則重跑模型（解除使用者排除、機構等權、不用推估得票率、調整民調權重），並逐一比較各民調機構的原始數字與開票結果。</li>
         <li><b>選後對照</b>：以中選會公告的開票結果，逐期計算勝負猜中數、綠營占比誤差與偏差、投票率誤差、Brier 分數與勝率校準。</li>
         <li><b>候選人效應</b>：預測綠營占比減掉「政黨結構盤＋區域風向」，反映民調與基本盤的落差、現任加分、派系與輿論調整。</li>
         <li><b>無民調縣市替代指標</b>：苗栗、南投、嘉義縣、屏東、連江沒有可採計的民調，改用《遠見》2026 縣市長施政滿意度與連任支持度，列為「滿意度」類調整（每縣市 ±1.5 以內；卸任首長的滿意度對同黨接班人只計一部分）。</li>
@@ -979,8 +1022,8 @@
     const latest = weeks[weeks.length - 1].week;
     const pw = dash.params().week;
     const week = pw && weeks.some((w) => w.week === pw) ? pw : latest;
-    const AC = dash.data('actual');
-    ctx = { weeks, week, counties: K.data, cands: N.data, polls: P.data, seats: SE.data, delta: D.data, actual: AC.status === 'ok' ? AC.data : [] };
+    const AC = dash.data('actual'), PM = dash.data('postmortem');
+    ctx = { weeks, week, counties: K.data, cands: N.data, polls: P.data, seats: SE.data, delta: D.data, actual: AC.status === 'ok' ? AC.data : [], pm: PM.status === 'ok' ? PM.data : [] };
     render(ctx);
   });
 
@@ -1262,6 +1305,7 @@
     b.hidden = false;
   }
   function renderResults(x, rows) {
+    renderPostmortem(x);
     const A = actualMap(x); const winfo = x.weeks.find((w) => w.week === x.week);
     if (!x.actual.length) { $('lx-res-kpis').replaceChildren(el('p', 'lx-note', '尚無開票資料。')); return; }
     $('lx-res-week').textContent = `${winfo.label}（${x.week.slice(5).replace('-', '/')}）vs 11/28 開票；切換上方期別可看各期表現`;
@@ -1314,6 +1358,34 @@
       tr.addEventListener('click', () => openCounty(r.county));
       return tr;
     }));
+  }
+
+  // 誤差來源（選後重算與機構準確度，資料為 postmortem 資料集）
+  function renderPostmortem(x) {
+    const pm = x.pm || []; if (!pm.length) return;
+    const pp = (v) => (v * 100).toFixed(1);
+    const biasEl = (v) => el('span', 'lx-delta ' + (v > 0 ? 'is-g' : 'is-b'), (v > 0 ? '綠 +' : '藍 +') + Math.abs(v * 100).toFixed(1));
+    const scen = pm.filter((r) => r.type === 'scenario');
+    const base = scen[0];
+    document.querySelector('#lx-pm-scen tbody').replaceChildren(...scen.map((s, i) => {
+      const tr = el('tr', i === 0 ? 'lx-winrow' : ''); tr.dataset.key = s.id;
+      const hit = el('span', s.hit > base.hit ? 'lx-hit' : s.hit < base.hit ? 'lx-miss' : '', `${s.hit}/22`);
+      tr.append(td(s.name, 'lx-l'), td(hit), td(s.seats, 'lx-l'), td(pp(s.mae)), td(biasEl(s.bias)), td(s.brier.toFixed(3)), td(s.miss, 'lx-l'));
+      return tr;
+    }));
+    const est = pm.filter((r) => r.type === 'est');
+    const tu = pm.find((r) => r.type === 'turnout');
+    $('lx-pm-scen-note').textContent = `戴立安的推估得票率（${est.length} 筆）平均誤差 ${pp(d3.mean(est, (e) => Math.abs(e.est_err)))} 個百分點，遠小於他的原始支持度（${pp(d3.mean(est, (e) => Math.abs(e.poll_err)))}），所以模型採用推估值是對的。` +
+      (tu ? `投票率方面：實際投票率比預測高的縣市，綠營也比預測差（相關係數 ${tu.corr}，n=${tu.n}）；方向和年齡結構模型一致，但實際每 1 個百分點的影響約 ${Math.abs(tu.slope).toFixed(2)}，比模型假設的 ${Math.abs(tu.model_k).toFixed(3)} 大得多，基本盤動員效果可能被低估（樣本只有 ${tu.n} 縣市，需驗證）。` : '');
+    const stt = pm.filter((r) => r.type === 'status');
+    const lab = { '採計': '採計的民調', 'D': '列 D 級的民調', '不採計': '依規則不採計' };
+    $('lx-pm-status').replaceChildren(...['採計', 'D', '不採計'].map((k) => { const s = stt.find((r) => r.name === k); if (!s) return el('span'); return kpi(lab[k], pp(s.mae), '個百分點', `${s.n} 筆・平均偏差 ${(s.bias > 0 ? '綠 +' : '藍 +') + Math.abs(s.bias * 100).toFixed(1)}`, k === '採計' ? 'G' : null); }));
+    document.querySelector('#lx-pm-poll tbody').replaceChildren(...pm.filter((r) => r.type === 'pollster').map((p) => {
+      const tr = el('tr'); tr.dataset.key = p.id;
+      tr.append(td(p.org, 'lx-l lx-sticky'), td(p.n), td(pp(p.mae)), td(biasEl(p.bias)), td(p.counties, 'lx-l'), td(p.handling, 'lx-l'));
+      return tr;
+    }));
+    $('lx-pm-poll-note').textContent = '平均誤差與偏差以原始支持度換算（未扣機構偏差），偏差為正代表該機構比開票偏綠。陣營委託民調的原始數字也照實列出（例如竹縣皮爾森為綠營委託，模型已再扣 5 個百分點）。多數機構只有 1～3 筆，排名僅供參考。';
   }
 
   // ===== 情境模擬 =====
