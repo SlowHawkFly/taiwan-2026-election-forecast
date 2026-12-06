@@ -21,6 +21,25 @@
 
 Using the final pre-blackout issue (Nov 17) against the Nov 28 results: **17 of 22 races called correctly** (the model expected 17.9), a mean absolute error of 4.2 points on the two-party share (1.8-point lean toward the DPP), a turnout error of 2.9 points, and a Brier score of 0.099 (versus 0.25 for coin-flipping). All 8 races rated *Safe* were correct, 7 of 8 rated *Likely* (forecast 83%), and 2 of 3 rated *Lean* (forecast 68%). All five misses — Taipei, New Taipei, Taichung, Keelung and Yunlin — were competitive races with win probabilities of 76% or less.
 
+### 民調機構檢討 ｜ Pollster Review
+
+以 10/1 之後的 59 份縣市長民調（31 個機構）的原始支持度對照開票。誤差為綠營兩黨占比與開票的差距（百分點），偏差為正代表比開票偏綠；多數機構只有 1～3 份，排名僅供參考。
+
+| 分類 | 機構（份數，選對／誤差／偏差） |
+|---|---|
+| 最準 | 艾普羅（3 份，3/3／0.9／+0.1）、ETtoday（7 份，7/7／1.6／−0.6）、TVBS 非封關（2 份，2/2／1.2／+0.6）、台灣研究學會（1 份，1/1／1.4／−1.4） |
+| 明顯偏綠 | 台灣韜略策進學會（AI 電話訪問，+13.9）、新台灣國策智庫（+12.4）、大地（陣營委託，+9.3）、鋒燦（+7.2）、大地民意（+6.5）、震傳媒（+6.4）、聯合報（+6.1） |
+| 明顯偏藍 | 精確調查（網路自填，−13.3）、關鍵調查（−12.7）、佛光（國民黨黨團委託，−8.8）、世新（國民黨黨團委託，−8.5） |
+| 戴立安（信民協會） | 原始支持度偏綠 9.3、5 份選對 2 份；但其推估得票率平均誤差僅 2.6，台中、桃園幾乎完全命中 |
+
+**檢討**
+- **今年民調整體偏綠**：模型採計的 35 份平均偏綠 4.6 個百分點；依規則未採計的 6 份平均偏差僅 0.2。
+- **D 級判斷有對有錯**：陣營委託、網路自填、AI 模擬等方法面的排除全部正確（偏差 8～13）；但因立場或結果不合預期而排除的台北 ETtoday、中時艾普羅與新北台灣研究學會，事後看是當地最準的民調。以第 7 期資料重算，不排除這些民調即可多猜中台北、席次預測等於開票結果。
+- **機構偏差修正多半偏小**：例如新台灣國策智庫只修正 3 個百分點、實際偏綠 12.4；少數修正方向相反（鉅聞天下）或修過頭（皮爾森內參原始數字已幾乎命中）。
+- **之後改進**：機構分級與偏差修正改以歷史準確度估算，排除民調依方法而非結果，戴立安改用 B 級並只採推估得票率。
+
+Scoring the raw toplines of 59 polls from 31 pollsters released after October 1 against the official results: the most accurate were Apollo Survey (3 polls, mean error 0.9 points), ETtoday (7 polls, all called correctly, 1.6) and TVBS's regular polls (1.2). The largest pro-DPP leans came from an AI-dialed poll (+13.9), the New Taiwan Think Tank (+12.4) and a campaign-commissioned poll (+9.3); the largest pro-KMT leans came from an opt-in online survey (−13.3) and two KMT caucus-commissioned polls (about −8.5). Polls the model counted leaned 4.6 points toward the DPP on average. Exclusions based on methodology (campaign sponsors, opt-in online panels, AI simulation) were all vindicated, while exclusions based on a pollster's perceived lean removed some of the most accurate data — a lesson to grade pollsters by historical accuracy and to exclude on method, never on results.
+
 ---
 
 ## 專案簡介
