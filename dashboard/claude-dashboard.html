@@ -103,6 +103,8 @@
   .lx-hit { color: var(--lx-dpp); font-weight: var(--cds-font-weight-medium); }
   .lx-miss { color: #c0392b; font-weight: var(--cds-font-weight-medium); }
   .lx tr.lx-missrow td { background: color-mix(in srgb, #c0392b 7%, var(--color-panel)); }
+  #lx-pm-poll td.lx-wrap { white-space: normal; min-width: 12rem; max-width: 22rem; line-height: 1.55; }
+  #lx-pm-poll td.lx-sticky { min-width: 9rem; max-width: 12rem; }
   .lx-calbar { display: inline-block; height: .55rem; border-radius: 3px; background: var(--color-fg-muted); vertical-align: middle; margin-left: 6px; }
   /* 情境模擬、對照分析、CSV 與分享 */
   .lx-sim-ctrl { display: grid; gap: var(--cds-gap-sm); padding: var(--cds-pad-sm) var(--cds-pad-md); border: 1px solid var(--lx-line); border-radius: var(--cds-radius); background: var(--lx-tint); }
@@ -550,19 +552,20 @@
     </div>
     <div class="lx-card" id="card-pm-poll">
       <div class="lx-card-head">
-        <h2 class="lx-h2">誤差來源：各民調機構準確度</h2>
-        <span class="lx-note">10/15 之後的藍綠對決民調，原始支持度換算綠營占比，與開票比較</span>
+        <h2 class="lx-h2">各民調機構準確度檢討</h2>
+        <span class="lx-note">10/1 之後的縣市長民調（共 59 份、31 個機構），原始支持度與開票比較</span>
       </div>
       <div class="lx-kpis" id="lx-pm-status" data-source="postmortem"></div>
-      <div class="lx-scroll" style="max-height:30rem">
+      <div class="lx-scroll" style="max-height:none">
         <table id="lx-pm-poll" data-source="postmortem" data-row-key="id">
           <thead><tr>
             <th class="lx-l lx-sticky" data-field="org">機構</th>
-            <th data-field="n">筆數</th>
-            <th data-field="mae">平均誤差</th>
-            <th data-field="bias">平均偏差</th>
-            <th class="lx-l" data-field="counties">縣市</th>
-            <th class="lx-l" data-field="handling">本模型處理</th>
+            <th data-field="calls">選對</th>
+            <th data-field="mae">綠營占比誤差</th>
+            <th data-field="bias">偏差</th>
+            <th class="lx-l" data-field="handling">原本處理</th>
+            <th class="lx-l lx-wrap" data-field="review">檢討</th>
+            <th class="lx-l lx-wrap" data-field="suggest">之後建議</th>
           </tr></thead>
           <tbody></tbody>
         </table>
@@ -1312,10 +1315,13 @@
     $('lx-pm-status').replaceChildren(...['採計', 'D', '不採計'].map((k) => { const s = stt.find((r) => r.name === k); if (!s) return el('span'); return kpi(lab[k], pp(s.mae), '個百分點', `${s.n} 筆・平均偏差 ${(s.bias > 0 ? '綠 +' : '藍 +') + Math.abs(s.bias * 100).toFixed(1)}`, k === '採計' ? 'G' : null); }));
     document.querySelector('#lx-pm-poll tbody').replaceChildren(...pm.filter((r) => r.type === 'pollster').map((p) => {
       const tr = el('tr'); tr.dataset.key = p.id;
-      tr.append(td(p.org, 'lx-l lx-sticky'), td(p.n), td(pp(p.mae)), td(biasEl(p.bias)), td(p.counties, 'lx-l'), td(p.handling, 'lx-l'));
+      const name = el('div'); name.append(el('b', null, p.org), el('div', 'lx-note', p.method));
+      const calls = el('span', p.calls === p.n ? 'lx-hit' : p.calls === 0 ? 'lx-miss' : '', `${p.calls}/${p.n}`);
+      const rev = el('div'); rev.append(p.review, el('div', 'lx-note', p.polls));
+      tr.append(td(name, 'lx-l lx-sticky lx-wrap'), td(calls), td(p.mae == null ? `差距誤差 ${pp(p.margin_mae)}` : pp(p.mae)), td(p.bias == null ? '—' : biasEl(p.bias)), td(p.handling, 'lx-l'), td(rev, 'lx-l lx-wrap'), td(p.suggest, 'lx-l lx-wrap'));
       return tr;
     }));
-    $('lx-pm-poll-note').textContent = '平均誤差與偏差以原始支持度換算（未扣機構偏差），偏差為正代表該機構比開票偏綠。陣營委託民調的原始數字也照實列出（例如竹縣皮爾森為綠營委託，模型已再扣 5 個百分點）。多數機構只有 1～3 筆，排名僅供參考。';
+    $('lx-pm-poll-note').textContent = '綠營占比誤差與偏差以原始支持度換算（未扣機構偏差），偏差為正代表該機構比開票偏綠；花蓮、澎湖、金門等多陣營縣市改看第一、二名的差距誤差。「原本處理」中的「已扣偏綠／偏藍」是模型原先套用的機構修正（綠營兩黨占比的百分點）。信民協會的數字是原始支持度，模型實際使用的是戴立安的推估得票率。多數機構只有 1～3 份，排名僅供參考。';
   }
 
   // ===== 情境模擬 =====
